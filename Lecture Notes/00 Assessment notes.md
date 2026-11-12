@@ -38,5 +38,5 @@
 
 ## After reading week
 
-- **9 Nov [~0:40]:** Lagrangian / Euler–Lagrange methods only work for energy-conserving systems; ecological models usually aren’t, so they’re **not needed for the coursework** (fine not to use them). Chaos can still occur without energy conservation.
+- **9 Nov [~0:40]:** Lagrangian / Euler–Lagrange methods only work for energy-conserving systems; ecological models usually aren’t, so they’re **not needed for the coursework** (fine not to use them). *[Inferred — transcript unclear here]* Chaos may still occur without energy conservation.
 - **9 Nov [~0:44]:** Second hour of sessions = open tutorial — bring project ideas to discuss with him.

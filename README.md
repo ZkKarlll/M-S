@@ -1,6 +1,6 @@
 # Dune Ecosystem — Modelling & Simulation Coursework
 
-Imperial College London · DESE71019 Modelling and Simulation (2026/27)
+Imperial College London · DESE71019 Modelling and Simulation (2026/27)  
 Team: Selina Gao, Karl
 
 A dynamic-systems study of the desert ecosystem in Frank Herbert's *Dune*: how changes in the water environment affect whether the sandworm population persists, and which interventions reduce the risk of collapse.

@@ -35,3 +35,8 @@
 - **26 Oct [~1:46:20–1:48:00]:** In reports, after the maths discuss real-world implications: which parameters you can control (e.g. trees $K$, birds $B$) and what strategy follows. Iterate by adding justified interactions (e.g. slow onset + saturation) and possibly making parameters into dynamic species.
 - **26 Oct [~0:00]:** Last year’s recordings available on Panopto (link in Teams and Canvas) — useful for catching up.
 - **29 Oct:** No class during reading week (week of 2 Nov).
+
+## After reading week
+
+- **9 Nov [~0:40]:** Lagrangian / Euler–Lagrange methods only work for energy-conserving systems; ecological models usually aren’t, so they’re **not needed for the coursework** (fine not to use them). Chaos can still occur without energy conservation.
+- **9 Nov [~0:44]:** Second hour of sessions = open tutorial — bring project ideas to discuss with him.

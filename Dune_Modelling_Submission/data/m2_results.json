@@ -5,6 +5,7 @@
 		"effectiveIrrigationFactor":4,
 		"irrigationThreshold":4800,
 		"adultThreshold":40,
+		"functionalExtinctionFloor":1,
 		"evaluationYears":200,
 		"branchFeedback":0.1
 	},
@@ -1904,7 +1905,7 @@
 			"minimumA":4.195725617613445e2,
 			"refinedMinimumA":4.195725617613445e2,
 			"refinementMaxAbsoluteScaledDifference":0.0,
-			"runtimeSeconds":4.115e-3,
+			"runtimeSeconds":2.348e-3,
 			"minimumWaterM3":5.3925983691175e1
 		},
 		{
@@ -1924,7 +1925,7 @@
 			"minimumA":3.00954120787465e2,
 			"refinedMinimumA":3.0095412078745477e2,
 			"refinementMaxAbsoluteScaledDifference":1.539773175238085e-12,
-			"runtimeSeconds":0.308821,
+			"runtimeSeconds":0.105046,
 			"minimumWaterM3":5.3925983691175e1
 		},
 		{
@@ -1944,7 +1945,7 @@
 			"minimumA":2.755677894333089e2,
 			"refinedMinimumA":2.7556778943330556e2,
 			"refinementMaxAbsoluteScaledDifference":7.130451869995456e-13,
-			"runtimeSeconds":0.18536,
+			"runtimeSeconds":0.114211,
 			"minimumWaterM3":5.3925983691175e1
 		},
 		{
@@ -1964,7 +1965,7 @@
 			"minimumA":2.006111744958493e2,
 			"refinedMinimumA":2.006111744958602e2,
 			"refinementMaxAbsoluteScaledDifference":7.255168349876421e-13,
-			"runtimeSeconds":0.378446,
+			"runtimeSeconds":0.104086,
 			"minimumWaterM3":5.3925983691175e1
 		},
 		{
@@ -1984,7 +1985,7 @@
 			"minimumA":1.6788747406990998e2,
 			"refinedMinimumA":1.6788747406991828e2,
 			"refinementMaxAbsoluteScaledDifference":6.093218870750673e-13,
-			"runtimeSeconds":0.238134,
+			"runtimeSeconds":0.160234,
 			"minimumWaterM3":5.3925983691175e1
 		}
 	],
@@ -2000,8 +2001,31 @@
 			4.036889194553726e1,
 			5.0e2
 		],
+		"minimumA":4.977301225843572e1,
 		"maxWaterDeparture":0.0,
 		"maxScaledDifferenceVersusM1":2.432296077897549e-13
+	},
+	"matchedSealingCheck":{
+		"q":2500,
+		"initial":[
+			1.9331393053327673e2,
+			9.830006797428761e1,
+			700
+		],
+		"end":[
+			1.6802513179691434e1,
+			1.605543173315687e1,
+			7.0e2
+		],
+		"minimumA":1.6802513179691434e1,
+		"maxWaterDeparture":0.0,
+		"maxScaledDifferenceVersusM1":3.8247445703685564e-13,
+		"sealingOnEnd":[
+			1.5699874392101046e2,
+			8.810601526028059e1,
+			2.5342447793737549e2
+		],
+		"sealingOnMinimumA":1.5699874392101046e2
 	},
 	"fastWater":{
 		"q":2500,
@@ -18276,10 +18300,53 @@
 			}
 		]
 	},
+	"basinGrid":{
+		"q":2500,
+		"fixedInitialE":2.6624742082516394e2,
+		"highEquilibrium":[
+			1.3742936729789554e2,
+			8.14566724872928e1,
+			2.6624742082516394e2
+		],
+		"gridSize":[
+			51,
+			51
+		],
+		"horizonYears":8000,
+		"classificationYears":[
+			7500,
+			8000
+		],
+		"coordinateTolerance":2.0e-2,
+		"method":"ParametricNDSolveValue BDF",
+		"solverGoals":[
+			9,
+			11
+		],
+		"maxStepsYears":[
+			100,
+			25
+		],
+		"counts":{
+			"extinction":294,
+			"high":2307,
+			"unresolved":0
+		},
+		"refinementSites":102,
+		"changedUnderRefinement":0,
+		"extended15Percent":{
+			"finalState":[
+				1.669336344827774e-10,
+				1.7096700343026323e-10,
+				6.999999999976044e2
+			],
+			"outcome":"extinction"
+		}
+	},
 	"staircases":[
 		{
 			"dwellYears":100,
-			"runtimeSeconds":3.225029,
+			"runtimeSeconds":3.66843,
 			"up":[
 				{
 					"q":1300,
@@ -18557,12 +18624,12 @@
 				"maxLogPopulationDifference":8.753884488785869e-14,
 				"maxAbsoluteScaledStateDifference":7.063674436533323e-14,
 				"fineMinimumA":1.0292895183025327e2,
-				"fineRuntimeSeconds":1.9903662e1
+				"fineRuntimeSeconds":2.1539919e1
 			}
 		},
 		{
 			"dwellYears":800,
-			"runtimeSeconds":6.050387,
+			"runtimeSeconds":6.810245,
 			"up":[
 				{
 					"q":1300,
@@ -18840,51 +18907,8 @@
 				"maxLogPopulationDifference":6.340049573229751e-12,
 				"maxAbsoluteScaledStateDifference":1.2869332410858476e-12,
 				"fineMinimumA":2.9717994055120265e-5,
-				"fineRuntimeSeconds":2.5780867e1
+				"fineRuntimeSeconds":3.5380201e1
 			}
 		}
-	],
-  "basinGrid": {
-    "q": 2500,
-    "fixedInitialE": 266.24742082516394,
-    "highEquilibrium": [
-      137.42936729789554,
-      81.4566724872928,
-      266.24742082516394
-    ],
-    "gridSize": [
-      51,
-      51
-    ],
-    "horizonYears": 8000,
-    "classificationYears": [
-      7500,
-      8000
-    ],
-    "coordinateTolerance": 0.02,
-    "method": "ParametricNDSolveValue BDF",
-    "solverGoals": [
-      9,
-      11
-    ],
-    "maxStepsYears": [
-      100,
-      25
-    ],
-    "counts": {
-      "extinction": 294,
-      "high": 2307,
-      "unresolved": 0
-    },
-    "refinementSites": 102,
-    "changedUnderRefinement": 0,
-    "extended15Percent": {
-      "finalState": [
-        1.669336344827774e-10,
-        1.7096700343026323e-10,
-        699.9999999976044
-      ],
-      "outcome": "extinction"
-    }
-  }
+	]
 }

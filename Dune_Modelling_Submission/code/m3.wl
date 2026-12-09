@@ -2,6 +2,7 @@
 BeginPackage["DuneM3`"];
 
 SolveCase::usage = "SolveCase[mode, meanQ, amplitude, period, endTime] integrates M2, Instant, or Delay from the same q=0 positive equilibrium. Units are years, individuals, and cubic metres.";
+InitialWormPerturbation::usage = "InitialWormPerturbation is the fractional change to the starting sandworm stock and its constant history. All other starting stocks stay at equilibrium.";
 StateAt::usage = "StateAt[solution, t] gives {P,T,I,A,E} in physical units. I is missing in the two models without a separate dormant stock.";
 RunStudy::usage = "RunStudy[folder] reruns all M3 comparisons, writes CSV and JSON into folder/data, and returns the reported metrics.";
 TracePlot::usage = "TracePlot[solution] plots the post-dormancy worm trajectory of a single comparison.";
@@ -40,21 +41,24 @@ drainageFraction = 1/5;
 minimumMeanIrrigation = 4800;
 sampleStep = 1/4;
 phaseHorizon = 1600;
+phaseGoal = 11;
+phaseMaxStep = 1/4;
 
 Options[SolveCase] = {
   WorkingPrecision -> MachinePrecision, AccuracyGoal -> 9,
-  PrecisionGoal -> 9, MaxStepSize -> 1/2
+  PrecisionGoal -> 9, MaxStepSize -> 1/2, InitialWormPerturbation -> 0
 };
 
-SolveCase::badcase = "Expected M2, Instant or Delay with nonnegative supply, 0 <= amplitude <= 1, a positive period, and a positive end time.";
+SolveCase::badcase = "Expected M2, Instant or Delay with nonnegative supply, 0 <= amplitude <= 1, a positive period, a positive end time, and a positive initial sandworm stock.";
 
 SolveCase[mode_String, meanQ_?NumericQ, amplitude_?NumericQ, period_?NumericQ,
     endTime_?NumericQ, OptionsPattern[]] := Module[
   {time, p, tr, i, a, e, branch, flow, troutRecruitment, adultInflow,
    waterEquation, wormEquation, troutEquation, planktonEquation, dormantEquation,
-   equations, variables, solution, seconds, inst, precision, maxStep, goalA, goalP},
+   equations, variables, solution, seconds, inst, precision, maxStep, goalA, goalP, wormStart},
+  wormStart = 1 + OptionValue[InitialWormPerturbation];
   If[! MemberQ[{"M2", "Instant", "Delay"}, mode] ||
-      ! TrueQ[meanQ >= 0 && 0 <= amplitude <= 1 && period > 0 && endTime > 0],
+      ! TrueQ[meanQ >= 0 && 0 <= amplitude <= 1 && period > 0 && endTime > 0 && wormStart > 0],
     Message[SolveCase::badcase]; Return[$Failed]];
   branch = mode === "Delay";
   flow = meanQ * (1 + amplitude Sin[2 Pi time/period]);
@@ -75,16 +79,16 @@ SolveCase[mode_String, meanQ_?NumericQ, amplitude_?NumericQ, period_?NumericQ,
   Switch[mode,
     "M2",
     variables = {tr, a, e};
-    equations = {troutEquation, wormEquation, waterEquation, tr[0] == 1, a[0] == 1, e[0] == 1},
+    equations = {troutEquation, wormEquation, waterEquation, tr[0] == 1, a[0] == wormStart, e[0] == 1},
     "Instant",
     variables = {p, tr, a, e};
     equations = {planktonEquation, troutEquation, wormEquation, waterEquation,
-      p[0] == 1, tr[0] == 1, a[0] == 1, e[0] == 1},
+      p[0] == 1, tr[0] == 1, a[0] == wormStart, e[0] == 1},
     "Delay",
     variables = {p, tr, i, a, e};
     equations = {planktonEquation, troutEquation, dormantEquation, wormEquation, waterEquation,
       p[time /; time <= 0] == 1, tr[time /; time <= 0] == 1, i[time /; time <= 0] == 1,
-      a[time /; time <= 0] == 1, e[time /; time <= 0] == 1}
+      a[time /; time <= 0] == wormStart, e[time /; time <= 0] == 1}
   ];
   precision = OptionValue[WorkingPrecision];
   maxStep = OptionValue[MaxStepSize];
@@ -144,12 +148,19 @@ summary[result_] := Module[{h = evaluationHorizon, range, mean, effective},
     "clears_population" -> (range[[1]] >= populationFloor), "solve_seconds" -> result["seconds"]|>
 ];
 
-phaseCycle[result_, time_] := Module[{period, span, grid, states, gap, aRange, water},
+phaseRun[flow_, perturbation_] := SolveCase["Delay", flow, 1/2, 20, phaseHorizon,
+  AccuracyGoal -> phaseGoal, PrecisionGoal -> phaseGoal, MaxStepSize -> phaseMaxStep,
+  InitialWormPerturbation -> perturbation];
+
+scaledHistoryGap[reference_, candidate_, referenceTime_, candidateTime_] :=
+  Max[Abs[Flatten[Table[
+    (StateAt[reference, referenceTime + offset] - StateAt[candidate, candidateTime + offset])/baseline,
+    {offset, Subdivide[-delay, 0, 48]}]]]];
+
+phaseCycle[result_, time_] := Module[{period, span, gap, aRange, water},
   period = result["period"];
   span = time - period;
-  grid = Subdivide[span - delay, span, 48];
-  states = (StateAt[result, #]/baseline & /@ grid);
-  gap = Max[Abs[Flatten[states - (StateAt[result, # + period]/baseline & /@ grid)]]];
+  gap = scaledHistoryGap[result, result, span, time];
   aRange = wormExtrema[result, span, time];
   water = StateAt[result, #][[5]] & /@ Subdivide[span, time, Ceiling[period/sampleStep]];
   <|"phase_time_years" -> time, "worms_at_phase" -> wormAt[result, time],
@@ -193,10 +204,11 @@ TracePlot[result_Association] := ListLinePlot[
   PlotStyle -> RGBColor[0.07, 0.48, 0.46], ImageSize -> Large];
 
 RunStudy[folder_String] := Module[
-  {data, group, main, long, refined, phases, grid,
+  {data, group, main, long, refined, phases, phaseTimes, grid, perturbations, perturbed, perturbationGaps,
    checks, result, flow, simulation, path, csvRows, phaseRows, positiveSamples, normalized},
   data = FileNameJoin[{folder, "data"}];
   If[! DirectoryQ[data], CreateDirectory[data, CreateIntermediateDirectories -> True]];
+  (* Keep the established Seasonal case keys for the multi-year periodic runs. *)
   group = <|
     "M2" -> {"M2", 0}, "Instant" -> {"Instant", 0},
     "Delay" -> {"Delay", 0}, "Seasonal" -> {"Delay", 1/2}|>;
@@ -205,17 +217,26 @@ RunStudy[folder_String] := Module[
       label -> SolveCase[args[[1]], flow, args[[2]], 20, evaluationHorizon]],
     {flow, {1500, 2500}}, {key, Keys[group]}];
   long = Association @ Table[
-    "Seasonal-q" <> ToString[flow] -> SolveCase["Delay", flow, 1/2, 20, phaseHorizon],
+    "Seasonal-q" <> ToString[flow] -> phaseRun[flow, 0],
     {flow, {1500, 2500}}];
+  perturbations = {1/1000, 1/10000};
+  perturbed = phaseRun[2500, #] & /@ perturbations;
   refined = Association @ Table["Seasonal-q" <> ToString[flow] ->
     SolveCase["Delay", flow, 1/2, 20, evaluationHorizon, WorkingPrecision -> 30,
       AccuracyGoal -> 16, PrecisionGoal -> 16, MaxStepSize -> 1/4], {flow, {1500, 2500}}];
   grid = Flatten[Table[
     With[{trajectory = SolveCase["Delay", flow, amplitude, period, evaluationHorizon]},
       summary[trajectory]], {flow, {1500, 2500}}, {amplitude, {1/4, 3/4}}, {period, {10, 40}}], 2];
-  If[MemberQ[Join[Values[main], Values[long], Values[refined]], $Failed], Return[$Failed]];
+  If[MemberQ[Join[Values[main], Values[long], Values[refined], perturbed], $Failed], Return[$Failed]];
+  phaseTimes = {200, 400, 800, 1200, phaseHorizon};
   phases = Association @ KeyValueMap[Function[{label, trajectory},
-    label -> (phaseCycle[trajectory, #] & /@ {200, 400, 800, 1200, phaseHorizon})], long];
+    label -> (phaseCycle[trajectory, #] & /@ phaseTimes)], long];
+  perturbationGaps = MapThread[Function[{perturbation, trajectory},
+    <|"initial_relative_worm_perturbation" -> perturbation,
+      "samples" -> Table[<|"phase_time_years" -> time,
+        "scaled_history_gap" -> scaledHistoryGap[long["Seasonal-q2500"], trajectory, time, time]|>,
+        {time, phaseTimes}]|>
+  ], {perturbations, perturbed}];
   positiveSamples = Min[Flatten[Table[
     Cases[StateAt[simulation, time], _?NumberQ],
     {simulation, Values[main]}, {time, 0, evaluationHorizon, sampleStep}]]] > 0;
@@ -230,18 +251,21 @@ RunStudy[folder_String] := Module[
         "relative_dormant_history_identity_error" -> historyIdentityError[ordinary],
         "refined_solve_seconds" -> high["seconds"]|>
     ]], refined];
-  result = <|"description" -> "Successively restore dynamic plankton, fixed delay, and seasonal inflow",
+  result = <|"description" -> "Successively restore dynamic plankton, fixed delay, and multi-year periodic inflow",
     "wolfram_version" -> $Version, "method" -> "NDSolveValue on states scaled by the positive q=0 equilibrium",
     "equilibrium_order" -> {"P", "T", "I", "A", "E"}, "pre_irrigation_equilibrium" -> baseline,
     "settings" -> <|"h_years" -> evaluationHorizon, "delay_years" -> delay,
       "phase_extension_years" -> phaseHorizon, "sample_step_years" -> sampleStep,
+      "phase_accuracy_and_precision_goals" -> phaseGoal, "phase_max_step_years" -> phaseMaxStep,
       "primary_accuracy_and_precision_goals" -> 9, "primary_max_step_years" -> 1/2,
       "refinement_working_precision" -> 30, "refinement_accuracy_and_precision_goals" -> 16,
       "refinement_max_step_years" -> 1/4, "minimum_worms" -> populationFloor,
       "drainage_fraction" -> drainageFraction,
       "minimum_mean_effective_irrigation_m3_per_year" -> minimumMeanIrrigation|>,
     "comparisons" -> Map[summary, main], "seasonal_amplitude_period_grid" -> grid,
-    "phase_comparison" -> phases, "validation" -> checks,
+    "phase_comparison" -> phases,
+    "phase_perturbation" -> <|"mean_q_m3_per_year" -> 2500, "runs" -> perturbationGaps|>,
+    "validation" -> checks,
     "all_sampled_main_trajectories_positive" -> positiveSamples|>;
   csvRows = Flatten[KeyValueMap[xyRows[#1, #2, Range[0, evaluationHorizon, sampleStep]] &, main], 1];
   phaseRows = Flatten[KeyValueMap[

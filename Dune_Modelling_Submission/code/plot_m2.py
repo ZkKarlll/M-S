@@ -120,8 +120,8 @@ def plot_basin(results):
     plt.close(figure)
 
 
-def plot_staircase(ax, data, letter, log_scale=False):
-    label(ax, letter, f"Staircase with {data['dwellYears']}-year dwells")
+def plot_staircase(ax, data, letter, thresholds, log_scale=False):
+    label(ax, letter, f"{data['dwellYears']}-year holds")
 
     def pair(step):
         return (step["q"], step["end"][0])
@@ -130,13 +130,17 @@ def plot_staircase(ax, data, letter, log_scale=False):
                marker="o", ms=3, label="Increasing q")
     plot_pairs(ax, [pair(data["up"][-1])] + [pair(step) for step in data["down"]],
                color=GOLD, lw=1.8, marker="s", ms=3, ls="--", label="Decreasing q")
-    ax.axhline(40, color=GREY, ls=":", lw=1.2, label="A threshold")
+    design_floor = thresholds["adultThreshold"]
+    ax.axhline(design_floor, color=GREY, ls=":", lw=1.2, label=f"Design floor A = {design_floor:g}")
     ax.set(xlabel="Ecological inflow q (m³/year)", ylabel="Dwell-end A (individuals)",
            xlim=(1250, 3150))
     if log_scale:
+        functional_floor = thresholds["functionalExtinctionFloor"]
+        ax.axhline(functional_floor, color=NAVY, ls="--", lw=1.2,
+                   label=f"Functional floor A = {functional_floor:g}")
         ax.set_yscale("log")
         ax.set_ylim(1e-5, 600)
-        ax.legend(loc="center", bbox_to_anchor=(0.44, 0.63), frameon=False, fontsize=10.5)
+        ax.legend(loc="center", bbox_to_anchor=(0.42, 0.46), frameon=False, fontsize=10.5)
     else:
         ax.set_ylim(0, 360)
         ax.legend(loc="upper right", frameon=False, fontsize=10.5)
@@ -157,8 +161,8 @@ def main():
     plot_basin(results)
 
     ramp_figure, ramp_axes = plt.subplots(1, 2, figsize=(11.0, 3.7), layout="constrained")
-    plot_staircase(ramp_axes[0], results["staircases"][0], "A")
-    plot_staircase(ramp_axes[1], results["staircases"][1], "B", log_scale=True)
+    plot_staircase(ramp_axes[0], results["staircases"][0], "A", results["assumptions"])
+    plot_staircase(ramp_axes[1], results["staircases"][1], "B", results["assumptions"], log_scale=True)
     ramp_figure.savefig(ROOT / "figures" / "m2_ramp.png", dpi=200)
     plt.close(ramp_figure)
 

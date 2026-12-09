@@ -1,5 +1,5 @@
 {
-	"description":"Successively restore dynamic plankton, fixed delay, and seasonal inflow",
+	"description":"Successively restore dynamic plankton, fixed delay, and multi-year periodic inflow",
 	"wolfram_version":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
 	"method":"NDSolveValue on states scaled by the positive q=0 equilibrium",
 	"equilibrium_order":[
@@ -21,6 +21,8 @@
 		"delay_years":6.0,
 		"phase_extension_years":1.6e3,
 		"sample_step_years":0.25,
+		"phase_accuracy_and_precision_goals":1.1e1,
+		"phase_max_step_years":0.25,
 		"primary_accuracy_and_precision_goals":9.0,
 		"primary_max_step_years":0.5,
 		"refinement_working_precision":3.0e1,
@@ -43,7 +45,7 @@
 			"worms_at_h":2.755677897792279e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":5.081e-3
+			"solve_seconds":4.408e-3
 		},
 		"Instant-q1500":{
 			"mode":"Instant",
@@ -57,7 +59,7 @@
 			"worms_at_h":2.757190861143756e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":1.902e-3
+			"solve_seconds":3.8e-3
 		},
 		"Delay-q1500":{
 			"mode":"Delay",
@@ -71,7 +73,7 @@
 			"worms_at_h":2.7747039389578293e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":1.0658e-2
+			"solve_seconds":2.7247e-2
 		},
 		"Seasonal-q1500":{
 			"mode":"Delay",
@@ -85,7 +87,7 @@
 			"worms_at_h":2.790618902038545e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":6.8374e-2
+			"solve_seconds":0.11389
 		},
 		"M2-q2500":{
 			"mode":"M2",
@@ -99,7 +101,7 @@
 			"worms_at_h":2.0061117450070574e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":3.243e-3
+			"solve_seconds":4.558e-3
 		},
 		"Instant-q2500":{
 			"mode":"Instant",
@@ -113,7 +115,7 @@
 			"worms_at_h":2.0093928315981702e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":2.903e-3
+			"solve_seconds":7.443e-3
 		},
 		"Delay-q2500":{
 			"mode":"Delay",
@@ -127,7 +129,7 @@
 			"worms_at_h":2.0403992127606116e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":1.1691e-2
+			"solve_seconds":2.1477e-2
 		},
 		"Seasonal-q2500":{
 			"mode":"Delay",
@@ -141,7 +143,7 @@
 			"worms_at_h":2.061857004936117e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":8.7998e-2
+			"solve_seconds":0.114838
 		}
 	},
 	"seasonal_amplitude_period_grid":[
@@ -157,7 +159,7 @@
 			"worms_at_h":2.778654522927397e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":8.5814e-2
+			"solve_seconds":0.107035
 		},
 		{
 			"mode":"Delay",
@@ -171,7 +173,7 @@
 			"worms_at_h":2.7896555789208765e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":8.333e-2
+			"solve_seconds":0.111597
 		},
 		{
 			"mode":"Delay",
@@ -185,7 +187,7 @@
 			"worms_at_h":2.786720630046968e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":7.1905e-2
+			"solve_seconds":0.12515
 		},
 		{
 			"mode":"Delay",
@@ -199,7 +201,7 @@
 			"worms_at_h":2.8208529546367197e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":9.0008e-2
+			"solve_seconds":0.128049
 		},
 		{
 			"mode":"Delay",
@@ -213,7 +215,7 @@
 			"worms_at_h":2.0456593318710074e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":8.6025e-2
+			"solve_seconds":0.116747
 		},
 		{
 			"mode":"Delay",
@@ -227,7 +229,7 @@
 			"worms_at_h":2.059899077952458e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":5.0403e-2
+			"solve_seconds":0.117445
 		},
 		{
 			"mode":"Delay",
@@ -241,7 +243,7 @@
 			"worms_at_h":2.0566186867679852e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":9.3487e-2
+			"solve_seconds":0.145438
 		},
 		{
 			"mode":"Delay",
@@ -255,102 +257,157 @@
 			"worms_at_h":2.1023021349880943e2,
 			"clears_irrigation":true,
 			"clears_population":true,
-			"solve_seconds":8.6861e-2
+			"solve_seconds":0.122507
 		}
 	],
 	"phase_comparison":{
 		"Seasonal-q1500":[
 			{
 				"phase_time_years":2.0e2,
-				"worms_at_phase":2.79061890204934e2,
-				"minimum_worms_over_cycle":2.776570487460261e2,
-				"maximum_worms_over_cycle":2.8475069898241173e2,
-				"peak_to_peak_worms":7.093650236385656,
-				"peak_to_peak_water_m3":8.908299115105595e1,
-				"successive_history_gap_scaled":1.6752493511551503e-2
+				"worms_at_phase":2.790618855134149e2,
+				"minimum_worms_over_cycle":2.7765704230486597e2,
+				"maximum_worms_over_cycle":2.8475069462940803e2,
+				"peak_to_peak_worms":7.093652324542063,
+				"peak_to_peak_water_m3":8.908299141323857e1,
+				"successive_history_gap_scaled":1.6752494820446287e-2
 			},
 			{
 				"phase_time_years":4.0e2,
-				"worms_at_phase":2.51691166415902e2,
-				"minimum_worms_over_cycle":2.486506653089758e2,
-				"maximum_worms_over_cycle":2.530151880110413e2,
-				"peak_to_peak_worms":4.3645227020655,
-				"peak_to_peak_water_m3":9.25078255895649e1,
-				"successive_history_gap_scaled":4.7380486801720245e-3
+				"worms_at_phase":2.516911609836257e2,
+				"minimum_worms_over_cycle":2.4865065797877173e2,
+				"maximum_worms_over_cycle":2.5301518260362587e2,
+				"peak_to_peak_worms":4.364524624854141,
+				"peak_to_peak_water_m3":9.250782606708867e1,
+				"successive_history_gap_scaled":4.738048892872361e-3
 			},
 			{
 				"phase_time_years":8.0e2,
-				"worms_at_phase":2.4317637532099704e2,
-				"minimum_worms_over_cycle":2.3963521241462868e2,
-				"maximum_worms_over_cycle":2.432672069665288e2,
-				"peak_to_peak_worms":3.6319945519001067,
-				"peak_to_peak_water_m3":9.371729552359724e1,
-				"successive_history_gap_scaled":3.465560887270236e-4
+				"worms_at_phase":2.4317636945018367e2,
+				"minimum_worms_over_cycle":2.3963520463028604e2,
+				"maximum_worms_over_cycle":2.4326720077340022e2,
+				"peak_to_peak_worms":3.631996143114179,
+				"peak_to_peak_water_m3":9.371729620124889e1,
+				"successive_history_gap_scaled":3.465541302681314e-4
 			},
 			{
 				"phase_time_years":1.2e3,
-				"worms_at_phase":2.4257792565299843e2,
-				"minimum_worms_over_cycle":2.390018740836412e2,
-				"maximum_worms_over_cycle":2.4258444521542924e2,
-				"peak_to_peak_worms":3.582571131788029,
-				"peak_to_peak_water_m3":9.380519190875819e1,
-				"successive_history_gap_scaled":2.4988162997452434e-5
+				"worms_at_phase":2.4257792116690462e2,
+				"minimum_worms_over_cycle":2.390018677777413e2,
+				"maximum_worms_over_cycle":2.4258444029885754e2,
+				"peak_to_peak_worms":3.582572521116248,
+				"peak_to_peak_water_m3":9.380519243459834e1,
+				"successive_history_gap_scaled":2.4986738878280677e-5
 			},
 			{
 				"phase_time_years":1.6e3,
-				"worms_at_phase":2.4253489875774136e2,
-				"minimum_worms_over_cycle":2.3895634096392178e2,
-				"maximum_worms_over_cycle":2.425370694089712e2,
-				"peak_to_peak_worms":3.5807284450494308,
-				"peak_to_peak_water_m3":9.381152659510616e1,
-				"successive_history_gap_scaled":1.8005239197371736e-6
+				"worms_at_phase":2.425348942001501e2,
+				"minimum_worms_over_cycle":2.3895633412044631e2,
+				"maximum_worms_over_cycle":2.4253706485353487e2,
+				"peak_to_peak_worms":3.580730733088558,
+				"peak_to_peak_water_m3":9.381152704051618e1,
+				"successive_history_gap_scaled":1.7997723754831952e-6
 			}
 		],
 		"Seasonal-q2500":[
 			{
 				"phase_time_years":2.0e2,
-				"worms_at_phase":2.0618570049508773e2,
-				"minimum_worms_over_cycle":2.0452556274037013e2,
-				"maximum_worms_over_cycle":2.143611339780593e2,
-				"peak_to_peak_worms":9.83557123768918,
-				"peak_to_peak_water_m3":1.6154814732027552e2,
-				"successive_history_gap_scaled":5.526115717698765e-2
+				"worms_at_phase":2.0618569813121675e2,
+				"minimum_worms_over_cycle":2.04525558831059e2,
+				"maximum_worms_over_cycle":2.1436113164944925e2,
+				"peak_to_peak_worms":9.835572818390261,
+				"peak_to_peak_water_m3":1.6154814774502913e2,
+				"successive_history_gap_scaled":5.526115918406599e-2
 			},
 			{
 				"phase_time_years":4.0e2,
-				"worms_at_phase":1.639444427374201e2,
-				"minimum_worms_over_cycle":1.6051333746724904e2,
-				"maximum_worms_over_cycle":1.6628933964925486e2,
-				"peak_to_peak_worms":5.776002182005811,
-				"peak_to_peak_water_m3":1.767130898219409e2,
-				"successive_history_gap_scaled":2.3581641649385254e-2
+				"worms_at_phase":1.639444335093106e2,
+				"minimum_worms_over_cycle":1.6051332710542667e2,
+				"maximum_worms_over_cycle":1.66289330732286e2,
+				"peak_to_peak_worms":5.776003626859335,
+				"peak_to_peak_water_m3":1.7671309299996776e2,
+				"successive_history_gap_scaled":2.3581645856441222e-2
 			},
 			{
 				"phase_time_years":8.0e2,
-				"worms_at_phase":1.4421551674718904e2,
-				"minimum_worms_over_cycle":1.4021318924773013e2,
-				"maximum_worms_over_cycle":1.4458983707661898e2,
-				"peak_to_peak_worms":4.376647828888849,
-				"peak_to_peak_water_m3":1.8613235573939346e2,
-				"successive_history_gap_scaled":4.6492090722560775e-3
+				"worms_at_phase":1.4421551098823923e2,
+				"minimum_worms_over_cycle":1.402131834130313e2,
+				"maximum_worms_over_cycle":1.4458983081865304e2,
+				"peak_to_peak_worms":4.376647405621753,
+				"peak_to_peak_water_m3":1.8613235918372712e2,
+				"successive_history_gap_scaled":4.649203182119145e-3
 			},
 			{
 				"phase_time_years":1.2e3,
-				"worms_at_phase":1.4066576157190215e2,
-				"minimum_worms_over_cycle":1.3658331066980077e2,
-				"maximum_worms_over_cycle":1.407407686592936e2,
-				"peak_to_peak_worms":4.157457989492826,
-				"peak_to_peak_water_m3":1.8803643525162002e2,
-				"successive_history_gap_scaled":9.697062654723254e-4
+				"worms_at_phase":1.4066576003204133e2,
+				"minimum_worms_over_cycle":1.3658330915443912e2,
+				"maximum_worms_over_cycle":1.4074076699201052e2,
+				"peak_to_peak_worms":4.1574578375714,
+				"peak_to_peak_water_m3":1.8803643652658903e2,
+				"successive_history_gap_scaled":9.697046262570259e-4
 			},
 			{
 				"phase_time_years":1.6e3,
-				"worms_at_phase":1.399372927231708e2,
-				"minimum_worms_over_cycle":1.358393301083625e2,
-				"maximum_worms_over_cycle":1.3995301534458093e2,
-				"peak_to_peak_worms":4.11368523621843,
-				"peak_to_peak_water_m3":1.8843602017082804e2,
-				"successive_history_gap_scaled":2.0496078874998602e-4
+				"worms_at_phase":1.3993729240195836e2,
+				"minimum_worms_over_cycle":1.3583932983486434e2,
+				"maximum_worms_over_cycle":1.3995301499891258e2,
+				"peak_to_peak_worms":4.113685164048235,
+				"peak_to_peak_water_m3":1.8843602077587067e2,
+				"successive_history_gap_scaled":2.0496055975514148e-4
+			}
+		]
+	},
+	"phase_perturbation":{
+		"mean_q_m3_per_year":2.5e3,
+		"runs":[
+			{
+				"initial_relative_worm_perturbation":1.0e-3,
+				"samples":[
+					{
+						"phase_time_years":2.0e2,
+						"scaled_history_gap":3.964183832395162e-4
+					},
+					{
+						"phase_time_years":4.0e2,
+						"scaled_history_gap":1.6921292363886466e-4
+					},
+					{
+						"phase_time_years":8.0e2,
+						"scaled_history_gap":3.344274702607016e-5
+					},
+					{
+						"phase_time_years":1.2e3,
+						"scaled_history_gap":6.97969453604011e-6
+					},
+					{
+						"phase_time_years":1.6e3,
+						"scaled_history_gap":1.4755195819125809e-6
+					}
+				]
+			},
+			{
+				"initial_relative_worm_perturbation":1.0e-4,
+				"samples":[
+					{
+						"phase_time_years":2.0e2,
+						"scaled_history_gap":3.966342918563106e-5
+					},
+					{
+						"phase_time_years":4.0e2,
+						"scaled_history_gap":1.693064758820184e-5
+					},
+					{
+						"phase_time_years":8.0e2,
+						"scaled_history_gap":3.346214535195599e-6
+					},
+					{
+						"phase_time_years":1.2e3,
+						"scaled_history_gap":6.983386936005904e-7
+					},
+					{
+						"phase_time_years":1.6e3,
+						"scaled_history_gap":1.4764133823836195e-7
+					}
+				]
 			}
 		]
 	},
@@ -359,13 +416,13 @@
 			"max_scaled_trajectory_difference":2.5059824229392663e-8,
 			"absolute_minimum_worms_difference":6.438729428737133e-6,
 			"relative_dormant_history_identity_error":1.2938216568957348e-9,
-			"refined_solve_seconds":4.316583
+			"refined_solve_seconds":4.348914
 		},
 		"Seasonal-q2500":{
 			"max_scaled_trajectory_difference":3.279762852915883e-8,
 			"absolute_minimum_worms_difference":3.907253272927846e-6,
 			"relative_dormant_history_identity_error":6.783323762073366e-10,
-			"refined_solve_seconds":4.34253
+			"refined_solve_seconds":4.411576
 		}
 	},
 	"all_sampled_main_trajectories_positive":true

@@ -93,7 +93,7 @@ COLORS = {
     "M2": "#1b3753", "Instant": "#68788a", "Delay": "#0c716e", "Seasonal": "#b16022",
 }
 LINE_STYLES = {"M2": "-", "Instant": "--", "Delay": "-.", "Seasonal": "-"}
-LABELS = {"M2": "M2", "Instant": "Dynamic P", "Delay": "Six-year delay", "Seasonal": "Seasonal input"}
+LABELS = {"M2": "M2", "Instant": "Dynamic P", "Delay": "Six-year delay", "Seasonal": "20-year input"}
 
 
 def frame(axis):
@@ -124,7 +124,7 @@ def mechanism_plot(grouped, out):
     plt.close(fig)
 
 
-def seasonality_plot(late, metrics, out):
+def phase_plot(late, metrics, out):
     fig, axes = plt.subplots(1, 2, figsize=(10.3, 3.8), layout="constrained")
     left, right = axes
     states = late["Seasonal-q2500"]
@@ -134,7 +134,7 @@ def seasonality_plot(late, metrics, out):
     left.set_xlabel("Years in the last two cycles (years 1560–1600)")
     left.set_ylabel("Worms A (individuals)", color=blue)
     left.tick_params(axis="y", labelcolor=blue)
-    left.set_title("Late-season response at 2,500 m³/year", loc="left", fontweight="semibold", fontsize=10)
+    left.set_title("Late 20-year cycles at 2,500 m³/year", loc="left", fontweight="semibold", fontsize=10)
     frame(left)
     forcing_axis = left.twinx()
     forcing_axis.plot(time, states[:, 1], color=rust, alpha=0.85, linewidth=1.65, linestyle="--")
@@ -146,11 +146,20 @@ def seasonality_plot(late, metrics, out):
         phases = metrics["phase_comparison"][f"Seasonal-q{flow}"]
         right.semilogy([row["phase_time_years"] for row in phases],
                        [row["successive_history_gap_scaled"] for row in phases],
-                       color=color, linewidth=1.6, marker=marker, markersize=4, label=f"{flow:,} m³/year")
-    right.legend(frameon=False, fontsize=9)
+                       color=color, linewidth=1.6, marker=marker, markersize=4,
+                       label=f"Successive cycles at {flow:,}")
+    perturbations = metrics["phase_perturbation"]
+    for run, style, marker in zip(perturbations["runs"], ("--", ":"), ("^", "v")):
+        samples = run["samples"]
+        delta_power = round(np.log10(run["initial_relative_worm_perturbation"]))
+        right.semilogy([row["phase_time_years"] for row in samples],
+                       [row["scaled_history_gap"] for row in samples],
+                       color=rust, linewidth=1.6, linestyle=style, marker=marker, markersize=4,
+                       label=rf"$\delta = 10^{{{delta_power}}}$ at {perturbations['mean_q_m3_per_year']:,.0f}")
+    right.legend(frameon=False, fontsize=8.4, loc="upper right")
     right.set_xlabel("Year at matching forcing phase")
-    right.set_ylabel("Successive six-year history gap (scaled)")
-    right.set_title("Same-phase convergence", loc="left", fontweight="semibold", fontsize=10)
+    right.set_ylabel("Six-year history gap (scaled)")
+    right.set_title("Same-phase convergence and perturbations", loc="left", fontweight="semibold", fontsize=10)
     frame(right)
     fig.savefig(out, dpi=240, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -188,7 +197,7 @@ def main():
     }
     (data / "m3_crosscheck.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     mechanism_plot(trajectory, figures / "m3_mechanisms.png")
-    seasonality_plot(late, metrics, figures / "m3_seasonality.png")
+    phase_plot(late, metrics, figures / "m3_seasonality.png")
     maximum = max(case["maximum_scaled_sample_difference"] for case in checks.values())
     print(f"Maximum cross-solver scaled difference: {maximum:.3e} over {len(checks)} cases")
 

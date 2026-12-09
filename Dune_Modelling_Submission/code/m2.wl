@@ -20,6 +20,7 @@ backgroundWater = 1000;
 waterLoss = 5;
 seal = 1/10;
 recruitment = beta gamma/troutExit;
+functionalExtinctionFloor = 1;
 
 qOfS[s_] := (waterLoss + seal troutScale (1 - s)) (recruitment s - adultLoss)/waterDeath - backgroundWater;
 qCritical = qOfS[1];
@@ -122,7 +123,7 @@ stepRun[q_, horizon_, initial_] := Module[{times, fineTimes, duration, run, ref,
     "runtimeSeconds" -> duration, "minimumWaterM3" -> Min[points[[All, 3]]]|>
 ];
 
-noFeedbackCheck[horizon_] := Module[{q = 1500, initial, times, sol, reference, matched, water},
+noFeedbackCheck[horizon_, q_: 1500] := Module[{initial, times, sol, reference, matched, water},
   water = (q + backgroundWater)/waterLoss;
   initial = {adultScale (recruitment/(adultLoss + waterDeath backgroundWater/waterLoss) - 1), 0, water};
   initial[[2]] = troutScale initial[[1]]/(adultScale + initial[[1]]);
@@ -130,7 +131,7 @@ noFeedbackCheck[horizon_] := Module[{q = 1500, initial, times, sol, reference, m
   sol = solveDynamic[q, initial, horizon, 1, 0, 28, 15, 4];
   reference = solveQS[q, initial, horizon, 0, 28, 15, 4];
   matched = stateAt[sol, #] & /@ times;
-  <|"q" -> q, "initial" -> initial, "end" -> Last[matched],
+  <|"q" -> q, "initial" -> initial, "end" -> Last[matched], "minimumA" -> Min[matched[[All, 1]]],
     "maxWaterDeparture" -> Max[Abs[matched[[All, 3]] - water]],
     "maxScaledDifferenceVersusM1" -> compareStates[matched,
       (qsStateAt[reference, #, q, 0] &) /@ times, {200, 200, 200}]|>
@@ -280,7 +281,7 @@ jsonReady[value_List] := jsonReady /@ value;
 jsonReady[value : (_Integer | _String | True | False | Null)] := value;
 jsonReady[value_?NumericQ] := SetPrecision[N[value], MachinePrecision];
 
-RunM2[folder_] := Module[{initial, data, staircaseRuns, grid},
+RunM2[folder_] := Module[{initial, data, staircaseRuns, grid, matched, sealed},
   initial = First[MaximalBy[positiveEquilibria[0], First]];
   grid = basinGrid[2500, folder];
   If[!AssociationQ[grid], Return[$Failed]];
@@ -289,9 +290,13 @@ RunM2[folder_] := Module[{initial, data, staircaseRuns, grid},
     strict = staircase[initial, dwell, 36, 20, 2];
     Append[base, "refinement" -> staircaseRefinement[base, strict]]
   ], {dwell, {100, 800}}];
+  matched = noFeedbackCheck[200, 2500];
+  sealed = stepRun[matched["q"], 200, matched["initial"]];
+  matched = Join[matched, <|"sealingOnEnd" -> sealed["end"], "sealingOnMinimumA" -> sealed["minimumA"]|>];
   data = <|"model" -> "M2 dynamic water", "kernel" -> $Version,
     "assumptions" -> <|"effectiveIrrigationFactor" -> 4, "irrigationThreshold" -> 4800,
-      "adultThreshold" -> 40, "evaluationYears" -> 200, "branchFeedback" -> seal|>,
+      "adultThreshold" -> 40, "functionalExtinctionFloor" -> functionalExtinctionFloor,
+      "evaluationYears" -> 200, "branchFeedback" -> seal|>,
     "settings" -> <|"workingPrecision" -> 28, "accuracyGoal" -> 15, "precisionGoal" -> 15,
       "maxStepYears" -> 4, "strictWorkingPrecision" -> 36, "strictGoals" -> 20,
       "strictMaxStepYears" -> 2, "minimumSamplingYears" -> 1/4,
@@ -302,7 +307,8 @@ RunM2[folder_] := Module[{initial, data, staircaseRuns, grid},
     "equilibria" -> Table[<|"q" -> q, "branches" -> M2Equilibria[q]|>,
       {q, {0, 1200, 1500, 2500, 2800, 3000}}], "branchCurves" -> branches[],
     "constantSteps" -> (stepRun[#, 200, initial] & /@ {0, 1200, 1500, 2500, 3000}),
-    "noFeedbackCheck" -> noFeedbackCheck[200], "fastWater" -> waterTimeCheck[2500, 200, initial],
+    "noFeedbackCheck" -> noFeedbackCheck[200], "matchedSealingCheck" -> matched,
+    "fastWater" -> waterTimeCheck[2500, 200, initial],
     "basin" -> basinCheck[2500, 4000], "basinGrid" -> grid, "staircases" -> staircaseRuns|>;
   data = jsonReady[data];
   If[!StringQ[Export[FileNameJoin[{folder, "data", "m2_results.json"}], data, "RawJSON"]],
@@ -318,9 +324,12 @@ M2Plots[data_Association] := Module[{curves, examples, staircasePlots, navy, tea
   staircasePlots = Table[With[{extract = Function[{row}, {row["q"], row["end"][[1]]}]},
     ListLogPlot[{extract /@ staircaseData["up"],
       Prepend[extract /@ staircaseData["down"], extract[Last[staircaseData["up"]]]],
-      {{1300, 40}, {3100, 40}}}, Joined -> True, Frame -> True,
+      {{1300, 40}, {3100, 40}},
+      {{1300, functionalExtinctionFloor}, {3100, functionalExtinctionFloor}}},
+      Joined -> True, Frame -> True,
       FrameLabel -> {"Ecological inflow q (m^3/year)", "Dwell-end A (individuals)"},
-      PlotStyle -> {Directive[teal, Thick], Directive[gold, Thick, Dashed], Directive[grey, Dotted]},
+      PlotStyle -> {Directive[teal, Thick], Directive[gold, Thick, Dashed],
+        Directive[grey, Dotted], Directive[navy, Dashed]},
       PlotLabel -> Row[{staircaseData["dwellYears"], "-year dwells (teal up, gold down)"}],
       ImageSize -> 380]
   ], {staircaseData, data["staircases"]}];

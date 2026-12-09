@@ -40,3 +40,18 @@
 
 - **9 Nov [~0:40]:** Lagrangian / Euler–Lagrange methods only work for energy-conserving systems; ecological models usually aren’t, so they’re **not needed for the coursework** (fine not to use them). *[Inferred — transcript unclear here]* Chaos may still occur without energy conservation.
 - **9 Nov [~0:44]:** Second hour of sessions = open tutorial — bring project ideas to discuss with him.
+
+## Late November (from recordings)
+
+- **12 Nov [~0:00]:** Past **A / A\*** submissions from the last two years (zombies, SIR) uploaded to **Canvas** — use as a benchmark for write-up style.
+- **12 Nov [~0:17]:** Bifurcation diagram convention: **stable = solid, unstable = dashed**. Bifurcations notebook on GitHub has reusable phase-plot + bifurcation-plot code.
+- **12 Nov [~0:19]:** Budworm demo with a **piecewise time-varying parameter** (12 → 20 → 12): population stays on the outbreak branch after the parameter returns = hysteresis shown in a time simulation.
+- **12 Nov [~0:39]:** "If I have no idea about a system, I just draw it" (stream plot first). Use exact numbers for fixed points, decimals for fast plotting.
+- **16 Nov [~0:20]:** Missing minus signs are "the biggest source of error"; sanity-check signs with special cases.
+- **19 Nov [~0:05–0:10]:** Analysis "always starts with finding where the fixed points are and working out their character".
+- **19 Nov [~0:55–1:05]:** How he demonstrates chaos: perturb the initial condition by $10^{-3}, 10^{-4}, \ldots$ and overlay — prediction time grows only linearly per decade (exponential divergence, Lyapunov exponent). Poincaré section: points = periodic, curve = quasi-periodic, scattered = chaos.
+- **19 Nov [~1:16]:** Rest of session = coursework Q&A (not recorded).
+- **23 Nov [~0:15]:** Separate quantities into **system parameters**, **initial conditions** and **simulation settings** ($T$, $\Delta t$) — "always good to have in your mind which category these belong to". Too large $\Delta t$ in Euler creates spurious period doubling / chaos.
+- **23 Nov [~0:33]:** Numerical bifurcation diagrams: run long, **discard transients** (e.g. first 1000 of 2000 steps).
+- **26 Nov [~0:00]:** Last main lecture; following week = bonus material (floating point). Second hours = project discussion.
+- **26 Nov [~0:10]:** `WhenEvent` for discrete events (bounce, restitution) — losses can come only from events. *[Inferred — not said in lecture]* Same tool could model discrete interventions in our model (e.g. pulsed water release).

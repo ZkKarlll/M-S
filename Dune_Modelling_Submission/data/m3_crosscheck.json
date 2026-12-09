@@ -1,0 +1,68 @@
+{
+  "comparison": "Fresh Wolfram NDSolveValue vs independent SciPy Radau; delayed cases use 6-year segments",
+  "python_packages": {
+    "numpy": "2.3.1",
+    "scipy": "1.16.0"
+  },
+  "scaled_states_order": [
+    "P",
+    "T",
+    "I",
+    "A",
+    "E"
+  ],
+  "scales": [
+    2708.787235952267,
+    135.43936179761337,
+    36.12373290317212,
+    419.57256176134456,
+    53.925983691175
+  ],
+  "solver": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "max_step_years": 0.25
+  },
+  "cases": {
+    "M2-q1500": {
+      "maximum_scaled_sample_difference": 5.522104695278992e-08,
+      "maximum_worm_sample_difference_individuals": 2.2716862417837547e-06,
+      "solve_and_sample_seconds": 0.3234127499163151
+    },
+    "Instant-q1500": {
+      "maximum_scaled_sample_difference": 1.3974731489254762e-08,
+      "maximum_worm_sample_difference_individuals": 3.15289241825667e-07,
+      "solve_and_sample_seconds": 0.3307246669428423
+    },
+    "Delay-q1500": {
+      "maximum_scaled_sample_difference": 9.28375976430518e-09,
+      "maximum_worm_sample_difference_individuals": 3.9399878914991854e-07,
+      "solve_and_sample_seconds": 0.38746937504038215
+    },
+    "Seasonal-q1500": {
+      "maximum_scaled_sample_difference": 2.5062378842515682e-08,
+      "maximum_worm_sample_difference_individuals": 9.902601277644862e-06,
+      "solve_and_sample_seconds": 1.1940351660596207
+    },
+    "M2-q2500": {
+      "maximum_scaled_sample_difference": 1.784874352419684e-08,
+      "maximum_worm_sample_difference_individuals": 3.283424803157686e-07,
+      "solve_and_sample_seconds": 0.19769520906265825
+    },
+    "Instant-q2500": {
+      "maximum_scaled_sample_difference": 6.614217142535131e-08,
+      "maximum_worm_sample_difference_individuals": 4.113401814720419e-07,
+      "solve_and_sample_seconds": 0.2117492500692606
+    },
+    "Delay-q2500": {
+      "maximum_scaled_sample_difference": 3.012629641328179e-08,
+      "maximum_worm_sample_difference_individuals": 6.322493277366448e-06,
+      "solve_and_sample_seconds": 0.43924400000832975
+    },
+    "Seasonal-q2500": {
+      "maximum_scaled_sample_difference": 3.3217290274723336e-08,
+      "maximum_worm_sample_difference_individuals": 7.898865533206845e-06,
+      "solve_and_sample_seconds": 1.2128520410042256
+    }
+  }
+}

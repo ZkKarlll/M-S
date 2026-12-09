@@ -1,0 +1,25 @@
+{
+  "comparison": "Wolfram NDSolveValue vs independent SciPy DOP853",
+  "solver": {
+    "rtol": 1e-10,
+    "atol": 1e-12
+  },
+  "cases": [
+    {
+      "q_m3_per_year": 0,
+      "maximum_sample_difference_individuals": 1.2009343208774226e-07
+    },
+    {
+      "q_m3_per_year": 1200,
+      "maximum_sample_difference_individuals": 0.00010066584361823061
+    },
+    {
+      "q_m3_per_year": 1500,
+      "maximum_sample_difference_individuals": 0.0001236146640763991
+    },
+    {
+      "q_m3_per_year": 2500,
+      "maximum_sample_difference_individuals": 0.00025128088105930146
+    }
+  ]
+}

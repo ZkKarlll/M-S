@@ -24,7 +24,7 @@ If `WolframKernel` is outside your PATH, use its full path. For a standard macOS
 
 To regenerate the report figures, run `wolframscript -file code/export_figures.wls` or load the file with `Get` in Wolfram. The script exports to `figures/mma/`. Figure 6B ends the return at the first crossing of A = 1 during the 2,700 m³/year hold. The M2 script uses the [2,601-point basin grid](data/m2_basin.csv) at a managed inflow of 2,500 m³/year. The [M3 metrics](data/m3_metrics.json) record the 20-year inflow tests, the 10- and 40-year comparisons and the same-phase history gaps for two perturbed sandworm prehistories.
 
-The optional Python commands below run the independent DOP853 and Radau solver checks and generate earlier figure styles in `figures/`. These scripts were verified with Python 3.13, NumPy 2.3.1, SciPy 1.16.0 and Matplotlib 3.10.3.
+The optional Python commands below run the independent DOP853 and Radau solver checks and write check plots to `figures/`. These plots are not used in the report. These scripts were verified with Python 3.13, NumPy 2.3.1, SciPy 1.16.0 and Matplotlib 3.10.3.
 
 ```sh
 python3 code/system_scope.py

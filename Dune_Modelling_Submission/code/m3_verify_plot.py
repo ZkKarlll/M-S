@@ -146,11 +146,11 @@ def phase_plot(late, metrics, out):
     perturbations = metrics["phase_perturbation"]
     for run, style, marker in zip(perturbations["runs"], ("--", ":"), ("^", "v")):
         samples = run["samples"]
-        delta_power = round(np.log10(run["initial_relative_worm_perturbation"]))
+        perturbation_exponent = round(np.log10(run["initial_relative_worm_perturbation"]))
         right.semilogy([row["phase_time_years"] for row in samples],
                        [row["scaled_history_gap"] for row in samples],
                        color=rust, linewidth=1.6, linestyle=style, marker=marker, markersize=4,
-                       label=rf"$\delta = 10^{{{delta_power}}}$ at {perturbations['mean_q_m3_per_year']:,.0f}")
+                       label=rf"Perturbation $10^{{{perturbation_exponent}}}$")
     right.legend(frameon=False, fontsize=8.4, loc="upper right")
     right.set_xlabel("Year at matching forcing phase")
     right.set_ylabel("Six-year history gap (scaled)")

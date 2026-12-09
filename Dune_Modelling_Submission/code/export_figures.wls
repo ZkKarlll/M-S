@@ -98,20 +98,37 @@ fig4b = ListLinePlot[Lookup[ex, "example"], ImagePadding -> {{38, 16}, {30, 14}}
   PlotLegends -> Placed[leg[{"Start at 5% of equilibrium", "Start at 70% of equilibrium"}], {0.62, 0.45}]];
 save["fig4_m2_branch.png", row2[fig4a, fig4b]];
 
-(* Figure 6: ascending and descending supply; the return stops at the first A < 1 *)
+(* Figure 6: stop the long return at the first within-hold crossing of A = 1. *)
+functionalFloor = m2["assumptions"]["functionalExtinctionFloor"];
+designFloor = m2["assumptions"]["adultThreshold"];
+upColor = RGBColor[61/255, 153/255, 204/255];
+returnColor = RGBColor[242/255, 160/255, 36/255];
 endA[row_] := {row["q"], row["end"][[1]]};
-truncate[pts_] := Module[{k = FirstPosition[pts[[All, 2]], x_ /; x < 1, {0}][[1]]},
-  If[k == 0, pts, Take[pts, k]]];
-ramp[run_, log_] := Module[{up = endA /@ run["up"], down},
-  down = truncate[Prepend[endA /@ run["down"], Last[up]]];
+ramp[run_, log_] := Module[{up = endA /@ run["up"], returns = run["down"], down,
+    firstCrossing, crossingQ, lastPoint, endpoint, crossingMarks = {}, designLine},
+  down = Prepend[endA /@ returns, Last[up]];
+  firstCrossing = FirstPosition[Lookup[returns, "minimumA"], value_ /; value < functionalFloor];
+  If[log && !MissingQ[firstCrossing],
+    down = Take[down, First[firstCrossing]];
+    crossingQ = returns[[First[firstCrossing], "q"]];
+    lastPoint = {Last[down][[1]], Log[Last[down][[2]]]};
+    endpoint = {crossingQ, Log[functionalFloor]};
+    (* Supply steps down at unchanged abundance, before falling during the hold. *)
+    crossingMarks = {
+      {returnColor, AbsoluteThickness[1.6],
+        Line[{lastPoint, {crossingQ, lastPoint[[2]]}, endpoint}]},
+      {White, PointSize[0.032], Point[endpoint], returnColor, PointSize[0.023], Point[endpoint]},
+      Text[Style[Row[{"First crossing, q = ", NumberForm[crossingQ, DigitBlock -> 3]}], 8],
+        {crossingQ - 60, Log[0.69]}, {1, 0}]}];
+  designLine = If[log, Log[designFloor], designFloor];
   If[log, ListLogPlot, ListLinePlot][{up, down}, Evaluate[Sequence @@ style],
-    Joined -> True, PlotMarkers -> {Automatic, 6},
+    PlotStyle -> {upColor, returnColor}, Joined -> True, PlotMarkers -> {Automatic, 6},
     PlotRange -> If[log, {{1250, 3150}, {0.5, 500}}, {{1250, 3150}, {0, 350}}],
     FrameLabel -> {"Ecological inflow q (m\.b3/year)", "A at end of each hold"},
     PlotLabel -> Row[{If[log, "B  ", "A  "], run["dwellYears"], "-year holds"}],
-    Epilog -> {Dashed, Gray, Line[{{1250, If[log, Log[40], 40]}, {3150, If[log, Log[40], 40]}}],
-      If[log, {Dotted, Black, Line[{{1250, 0}, {3150, 0}}],
-        Text["A = 1 (functional extinction)", {1300, 0.35}, {-1, 0}]}, {}]},
+    Epilog -> {{Dashed, Gray, Line[{{1250, designLine}, {3150, designLine}}]},
+      If[log, {Dotted, Black, Line[{{1250, Log[functionalFloor]}, {3150, Log[functionalFloor]}}],
+        Text["A = 1 (functional extinction)", {1300, 0.35}, {-1, 0}]}, {}], crossingMarks},
     PlotLegends -> Placed[PointLegend[Automatic, {"Increasing q", "Decreasing q"}, LabelStyle -> {FontFamily -> "Helvetica", FontSize -> 8}, LegendMarkerSize -> 8, Joined -> True], {0.3, If[log, 0.42, 0.3]}]]];
 runs = m2["staircases"];
 fig6 = row2[ramp[runs[[1]], False], ramp[runs[[2]], True]];

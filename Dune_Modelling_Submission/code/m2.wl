@@ -1,7 +1,7 @@
 (* Three-state M2: ecological water and recruitment feedback. Time is in years. *)
 BeginPackage["DuneM2`"];
 
-RunM2::usage = "RunM2[folder] recomputes equilibria, trajectories and the attraction-basin slice; writes data/m2_results.json and data/m2_basin.csv.";
+RunM2::usage = "RunM2[folder] recomputes M2 equilibria, trajectories, basin and supply tests; writes data/m2_results.json and data/m2_basin.csv.";
 M2Trajectory::usage = "M2Trajectory[q, {A0,T0,E0}, horizon] returns a function of time with state order {A,T,E}. A0,T0 must be positive.";
 M2Equilibria::usage = "M2Equilibria[q] returns nonnegative three-state equilibria and Jacobian stability.";
 M2Plots::usage = "M2Plots[results] draws the equilibrium and staircase comparisons.";
@@ -20,12 +20,15 @@ backgroundWater = 1000;
 waterLoss = 5;
 seal = 1/10;
 recruitment = beta gamma/troutExit;
+designFloor = 40;
 functionalExtinctionFloor = 1;
 
-qOfS[s_] := (waterLoss + seal troutScale (1 - s)) (recruitment s - adultLoss)/waterDeath - backgroundWater;
+qOfS[s_, feedback_: seal] :=
+  (waterLoss + feedback troutScale (1 - s)) (recruitment s - adultLoss)/waterDeath - backgroundWater;
+foldS[feedback_] := ((waterLoss + feedback troutScale) recruitment + feedback troutScale adultLoss)/
+  (2 feedback troutScale recruitment);
 qCritical = qOfS[1];
-sFold = ((waterLoss + seal troutScale) recruitment + seal troutScale adultLoss)/
-  (2 seal troutScale recruitment);
+sFold = foldS[seal];
 qFold = qOfS[sFold];
 kCritical = waterLoss recruitment/(troutScale (recruitment - adultLoss));
 
@@ -69,16 +72,18 @@ M2Equilibria[q_?NumericQ] := equilibriumRow[q, #] & /@
 
 (* E stays continuous at each input switch. Logarithms preserve the strictly
    positive biological state during long high-water dwells. *)
-solveDynamic[q_, initial_, horizon_, waterTime_, feedback_, precision_, goal_, step_] :=
-  Module[{aLog, trLog, water, t, start},
+solveDynamic[q_, initial_, horizon_, waterTime_, feedback_, precision_, goal_, step_, stopAtA_: None] :=
+  Module[{aLog, trLog, water, t, start, equations},
     (* Freeze the already computed end state between solves at its available precision. *)
     start = Rationalize[N[{Log[initial[[1]]], Log[initial[[2]]], initial[[3]]}, precision + 8], 0];
-    NDSolveValue[{
+    equations = {
       aLog'[t] == gamma Exp[trLog[t] - aLog[t]] - adultLoss - waterDeath water[t],
       trLog'[t] == beta Exp[aLog[t] - trLog[t]]/(1 + Exp[aLog[t]]/adultScale) - troutExit,
       waterTime water'[t] == q + backgroundWater - (waterLoss + feedback Exp[trLog[t]]) water[t],
       aLog[0] == start[[1]], trLog[0] == start[[2]], water[0] == start[[3]]
-    }, {aLog, trLog, water}, {t, 0, horizon}, WorkingPrecision -> precision,
+    };
+    If[stopAtA =!= None, AppendTo[equations, WhenEvent[aLog[t] == Log[stopAtA], "StopIntegration"]]];
+    NDSolveValue[equations, {aLog, trLog, water}, {t, 0, horizon}, WorkingPrecision -> precision,
       AccuracyGoal -> goal, PrecisionGoal -> goal, MaxStepSize -> step,
       MaxSteps -> Infinity, Method -> "BDF"]
   ];
@@ -221,6 +226,30 @@ basinOutcome[samples_, extinction_, high_] := Module[{within},
   Which[within[extinction], "extinction", within[high], "high", True, "unresolved"]
 ];
 
+returnHold[staircaseRuns_, q_, horizon_] := Module[{extinction, high, cases},
+  extinction = {0, 0, (q + backgroundWater)/waterLoss};
+  high = First[MaximalBy[positiveEquilibria[q], First]];
+  cases = Flatten[Table[Module[{start, solution, samples},
+    start = SelectFirst[ramp[direction], #["q"] == q &]["end"];
+    solution = solveDynamic[q, start, horizon, 1, seal, 28, 15, 4];
+    samples = (stateAt[solution, #] &) /@ {horizon - 500, horizon};
+    <|"dwellYears" -> ramp["dwellYears"], "direction" -> direction, "initial" -> start,
+      "end" -> Last[samples], "outcome" -> basinOutcome[samples, extinction, high]|>
+  ], {ramp, staircaseRuns}, {direction, {"up", "down"}}], 1];
+  <|"q" -> q, "additionalYears" -> horizon, "cases" -> cases|>
+];
+
+designFloorTimes[initial_] := Module[{horizon = 4000, cases},
+  cases = Table[Module[{solution, endTime, endA},
+    solution = solveDynamic[q, initial, horizon, 1, seal, 28, 15, 4, designFloor];
+    endTime = solution[[1]]["Domain"][[1, -1]];
+    endA = stateAt[solution, endTime][[1]];
+    <|"q" -> q, "yearsToFloor" -> If[Abs[endA - designFloor] < 10^-8, endTime, Null],
+      "endA" -> endA|>
+  ], {q, {3000, 3100, 3300}}];
+  <|"floorA" -> designFloor, "initial" -> initial, "horizonYears" -> horizon, "cases" -> cases|>
+];
+
 writeBasinCSV[path_, rows_] := Module[{stream, field},
   stream = OpenWrite[path, CharacterEncoding -> "UTF-8"];
   If[stream === $Failed, Return[$Failed]];
@@ -276,6 +305,15 @@ branches[] := Module[{lowerS, highS, lowS},
     "unstableExtinction" -> {{0, 0}, {qCritical, 0}}|>
 ];
 
+sealingSensitivity[q_] := Module[{feedback, threshold, weaker = 2/25, lowerFold},
+  threshold = feedback /. FindRoot[qOfS[foldS[feedback], feedback] == q,
+    {feedback, kCritical, seal}, Method -> "Brent", WorkingPrecision -> 32];
+  lowerFold = qOfS[foldS[weaker], weaker];
+  <|"q" -> q, "foldThreshold" -> kCritical, "highBranchThresholdAtQ" -> threshold,
+    "baselineSeal" -> seal, "baselineFoldQ" -> qFold,
+    "weakerSeal" -> weaker, "weakerFoldQ" -> lowerFold, "weakerMarginAtQ" -> lowerFold - q|>
+];
+
 jsonReady[value_Association] := Map[jsonReady, value];
 jsonReady[value_List] := jsonReady /@ value;
 jsonReady[value : (_Integer | _String | True | False | Null)] := value;
@@ -295,7 +333,7 @@ RunM2[folder_] := Module[{initial, data, staircaseRuns, grid, matched, sealed},
   matched = Join[matched, <|"sealingOnEnd" -> sealed["end"], "sealingOnMinimumA" -> sealed["minimumA"]|>];
   data = <|"model" -> "M2 dynamic water", "kernel" -> $Version,
     "assumptions" -> <|"effectiveIrrigationFactor" -> 4, "irrigationThreshold" -> 4800,
-      "adultThreshold" -> 40, "functionalExtinctionFloor" -> functionalExtinctionFloor,
+      "adultThreshold" -> designFloor, "functionalExtinctionFloor" -> functionalExtinctionFloor,
       "evaluationYears" -> 200, "branchFeedback" -> seal|>,
     "settings" -> <|"workingPrecision" -> 28, "accuracyGoal" -> 15, "precisionGoal" -> 15,
       "maxStepYears" -> 4, "strictWorkingPrecision" -> 36, "strictGoals" -> 20,
@@ -309,7 +347,9 @@ RunM2[folder_] := Module[{initial, data, staircaseRuns, grid, matched, sealed},
     "constantSteps" -> (stepRun[#, 200, initial] & /@ {0, 1200, 1500, 2500, 3000}),
     "noFeedbackCheck" -> noFeedbackCheck[200], "matchedSealingCheck" -> matched,
     "fastWater" -> waterTimeCheck[2500, 200, initial],
-    "basin" -> basinCheck[2500, 4000], "basinGrid" -> grid, "staircases" -> staircaseRuns|>;
+    "basin" -> basinCheck[2500, 4000], "basinGrid" -> grid, "staircases" -> staircaseRuns,
+    "returnHold" -> returnHold[staircaseRuns, 2500, 4000],
+    "sealingSensitivity" -> sealingSensitivity[2500], "designFloorTimes" -> designFloorTimes[initial]|>;
   data = jsonReady[data];
   If[!StringQ[Export[FileNameJoin[{folder, "data", "m2_results.json"}], data, "RawJSON"]],
     Return[$Failed]
@@ -324,7 +364,7 @@ M2Plots[data_Association] := Module[{curves, examples, staircasePlots, navy, tea
   staircasePlots = Table[With[{extract = Function[{row}, {row["q"], row["end"][[1]]}]},
     ListLogPlot[{extract /@ staircaseData["up"],
       Prepend[extract /@ staircaseData["down"], extract[Last[staircaseData["up"]]]],
-      {{1300, 40}, {3100, 40}},
+      {{1300, designFloor}, {3100, designFloor}},
       {{1300, functionalExtinctionFloor}, {3100, functionalExtinctionFloor}}},
       Joined -> True, Frame -> True,
       FrameLabel -> {"Ecological inflow q (m^3/year)", "Dwell-end A (individuals)"},

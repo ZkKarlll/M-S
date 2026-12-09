@@ -30,4 +30,4 @@ python3 code/plot_m2.py
 python3 code/m3_verify_plot.py
 ```
 
-Run times depend on the machine. The report explains the assumed leakage fraction, irrigation requirement, population floor and assessment window.
+The [M2 results](data/m2_results.json) include the four 4,000-year constant-inflow continuations at 2,500 m³/year, the sealing thresholds, and the event times for reaching 40 sandworms. Run times depend on the machine. The report gives the irrigation and population criteria.

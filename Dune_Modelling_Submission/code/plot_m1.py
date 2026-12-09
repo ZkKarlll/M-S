@@ -152,7 +152,12 @@ def plot_phase_and_branch(trajectories, summary):
     axis.plot([0, threshold], [0, 0], color=RED, ls="--", lw=1.8)
     axis.plot([threshold, 3000], [0, 0], color=NAVY, lw=2)
     axis.axhline(floor, color=MUTED, ls=":", lw=1)
-    axis.axvline(summary["q_lower"], color=MUTED, ls=":", lw=1)
+    inflow_floor = summary["q_lower"]
+    axis.axvline(inflow_floor, color=MUTED, ls=":", lw=1)
+    axis.annotate(f"q = {inflow_floor:,.0f}", (inflow_floor, 174), xytext=(5, 0),
+                  textcoords="offset points", color=MUTED, fontsize=9)
+    axis.annotate(f"A = {floor:g}", (2970, floor), xytext=(-3, 4),
+                  textcoords="offset points", ha="right", color=MUTED, fontsize=9)
     axis.scatter(threshold, 0, marker="D", facecolors="white", edgecolors=NAVY, s=25, zorder=5)
     axis.annotate(f"{threshold:,.0f}", (threshold, 0), xytext=(8, 13),
                   textcoords="offset points", fontsize=9)

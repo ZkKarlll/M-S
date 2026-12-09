@@ -126,21 +126,37 @@ def plot_staircase(ax, data, letter, thresholds, log_scale=False):
     def pair(step):
         return (step["q"], step["end"][0])
 
+    downs = data["down"]
+    functional_floor = thresholds["functionalExtinctionFloor"]
+    crossing_index = len(downs)
+    if log_scale:
+        crossing_index = next((i for i, step in enumerate(downs)
+                               if step["minimumA"] < functional_floor), len(downs))
+
     plot_pairs(ax, [pair(step) for step in data["up"]], color=TEAL, lw=2,
                marker="o", ms=3, label="Increasing q")
-    plot_pairs(ax, [pair(data["up"][-1])] + [pair(step) for step in data["down"]],
-               color=GOLD, lw=1.8, marker="s", ms=3, ls="--", label="Decreasing q")
+    return_points = [pair(data["up"][-1])] + [pair(step) for step in downs[:crossing_index]]
+    dwell_end_markers = list(range(len(return_points)))
+    if crossing_index < len(downs):
+        crossing_q = downs[crossing_index]["q"]
+        return_points.extend([(crossing_q, return_points[-1][1]), (crossing_q, functional_floor)])
+    plot_pairs(ax, return_points, color=GOLD, lw=1.8, marker="s", ms=3, ls="--",
+               markevery=dwell_end_markers, label="Decreasing q")
     design_floor = thresholds["adultThreshold"]
     ax.axhline(design_floor, color=GREY, ls=":", lw=1.2, label=f"Design floor A = {design_floor:g}")
     ax.set(xlabel="Ecological inflow q (m³/year)", ylabel="Dwell-end A (individuals)",
            xlim=(1250, 3150))
     if log_scale:
-        functional_floor = thresholds["functionalExtinctionFloor"]
         ax.axhline(functional_floor, color=NAVY, ls="--", lw=1.2,
                    label=f"Functional floor A = {functional_floor:g}")
+        if crossing_index < len(downs):
+            ax.scatter(crossing_q, functional_floor, marker="x",
+                       color=GOLD, s=43, linewidths=1.9, zorder=5, label="First within-step crossing")
+            ax.annotate(f"q = {crossing_q:,}", (crossing_q, functional_floor), xytext=(7, 5),
+                        textcoords="offset points", color=NAVY, fontsize=9.7)
         ax.set_yscale("log")
-        ax.set_ylim(1e-5, 600)
-        ax.legend(loc="center", bbox_to_anchor=(0.42, 0.46), frameon=False, fontsize=10.5)
+        ax.set_ylim(functional_floor / 1.8, 450)
+        ax.legend(loc="center left", bbox_to_anchor=(0.015, 0.36), frameon=False, fontsize=9.7)
     else:
         ax.set_ylim(0, 360)
         ax.legend(loc="upper right", frameon=False, fontsize=10.5)

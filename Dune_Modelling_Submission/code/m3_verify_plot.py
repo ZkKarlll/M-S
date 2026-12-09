@@ -15,6 +15,8 @@ import numpy as np
 import scipy
 from scipy.integrate import solve_ivp
 
+from plot_m2 import GOLD, GREY, NAVY, TEAL, label
+
 
 TAU = 6.0
 SURVIVAL = np.exp(-0.04 * TAU)
@@ -90,16 +92,10 @@ def independent_solution(times, model, mean_q, amplitude, period):
 
 
 COLORS = {
-    "M2": "#1b3753", "Instant": "#68788a", "Delay": "#0c716e", "Seasonal": "#b16022",
+    "M2": NAVY, "Instant": GREY, "Delay": TEAL, "Seasonal": GOLD,
 }
 LINE_STYLES = {"M2": "-", "Instant": "--", "Delay": "-.", "Seasonal": "-"}
 LABELS = {"M2": "M2", "Instant": "Dynamic P", "Delay": "Six-year delay", "Seasonal": "20-year input"}
-
-
-def frame(axis):
-    axis.spines[["top", "right"]].set_visible(False)
-    axis.grid(True, alpha=0.26, color="#9baab8", linewidth=0.7)
-    axis.set_axisbelow(True)
 
 
 def mechanism_plot(grouped, out):
@@ -107,18 +103,17 @@ def mechanism_plot(grouped, out):
     for column, flow in enumerate((1500, 2500)):
         upper, lower = axes[:, column]
         base = grouped[f"M2-q{flow}"]
-        for label, color in COLORS.items():
-            states = grouped[f"{label}-q{flow}"]
+        for case, color in COLORS.items():
+            states = grouped[f"{case}-q{flow}"]
             upper.plot(states[:, 0], states[:, 5], linewidth=1.65, color=color,
-                       linestyle=LINE_STYLES[label], label=LABELS[label])
+                       linestyle=LINE_STYLES[case], label=LABELS[case])
             lower.plot(states[:, 0], states[:, 5] - base[:, 5], linewidth=1.65, color=color,
-                       linestyle=LINE_STYLES[label])
-        upper.set_title(f"Mean ecological inflow = {flow:,} m³/year", loc="left", fontweight="semibold")
+                       linestyle=LINE_STYLES[case])
+        label(upper, "AB"[column], f"Mean inflow {flow:,} m³/year")
+        label(lower, "CD"[column], "Difference from M2")
         lower.set_xlabel("Years since irrigation began")
-        frame(upper)
-        frame(lower)
-    axes[0, 0].set_ylabel("Worms A (individuals)")
-    axes[1, 0].set_ylabel("A − M2 (individuals)")
+    axes[0, 0].set_ylabel("Sandworms A (individuals)")
+    axes[1, 0].set_ylabel("Difference (individuals)")
     axes[0, 1].legend(frameon=False, fontsize=9, ncol=2, loc="best")
     fig.savefig(out, dpi=240, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -132,15 +127,15 @@ def phase_plot(late, metrics, out):
     blue, rust = COLORS["Delay"], COLORS["Seasonal"]
     left.plot(time, states[:, 5], color=blue, linewidth=2.0)
     left.set_xlabel("Years in the last two cycles (years 1560–1600)")
-    left.set_ylabel("Worms A (individuals)", color=blue)
+    left.set_ylabel("Sandworms A (individuals)", color=blue)
+    label(left, "A", "Late cycles at 2,500 m³/year")
     left.tick_params(axis="y", labelcolor=blue)
-    left.set_title("Late 20-year cycles at 2,500 m³/year", loc="left", fontweight="semibold", fontsize=10)
-    frame(left)
     forcing_axis = left.twinx()
     forcing_axis.plot(time, states[:, 1], color=rust, alpha=0.85, linewidth=1.65, linestyle="--")
     forcing_axis.set_ylabel("Ecological inflow (m³/year)", color=rust)
     forcing_axis.tick_params(axis="y", labelcolor=rust)
-    forcing_axis.spines["top"].set_visible(False)
+    forcing_axis.spines[["top", "left", "bottom"]].set_visible(False)
+    forcing_axis.spines["right"].set_color(GREY)
 
     for flow, color, marker in ((1500, COLORS["M2"], "o"), (2500, rust, "s")):
         phases = metrics["phase_comparison"][f"Seasonal-q{flow}"]
@@ -159,8 +154,7 @@ def phase_plot(late, metrics, out):
     right.legend(frameon=False, fontsize=8.4, loc="upper right")
     right.set_xlabel("Year at matching forcing phase")
     right.set_ylabel("Six-year history gap (scaled)")
-    right.set_title("Same-phase convergence and perturbations", loc="left", fontweight="semibold", fontsize=10)
-    frame(right)
+    label(right, "B", "Convergence at matching phase")
     fig.savefig(out, dpi=240, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
@@ -170,6 +164,8 @@ def main():
     data = root / "data"
     figures = root / "figures"
     figures.mkdir(exist_ok=True)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
+                         "axes.labelcolor": NAVY, "text.color": NAVY})
     trajectory = read_trajectories(data / "m3_trajectories.csv")
     late = read_trajectories(data / "m3_late_cycles.csv")
     metrics = json.loads((data / "m3_metrics.json").read_text(encoding="utf-8"))

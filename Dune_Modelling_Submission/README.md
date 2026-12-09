@@ -4,6 +4,7 @@ DESE71019 Modelling and Simulation
 
 | File | Contents |
 | --- | --- |
+| [Report (PDF)](Dune_Modelling_Report.pdf) | Final English coursework report |
 | [Wolfram notebook](Dune_Modelling.nb) | Explicit Wolfram equations and runnable solvers for M1–M3, saved results and an interactive phase portrait |
 | [code/](code/) | Wolfram model files, command-line runner and Python scripts |
 | [data/](data/) | Numerical results, solver settings, the M2 basin grid and independent checks |
